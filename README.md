@@ -1,8 +1,12 @@
-# Durapay
+<p align="center">
+  <img src="docs/logo/DURAPAY-LOGO.png" alt="Durapay — Reliable payments. Durable workflows." width="42%" />
+</p>
 
-[![CI](https://github.com/romanitalian/durapay/actions/workflows/ci.yml/badge.svg)](https://github.com/romanitalian/durapay/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)](https://go.dev/dl/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/romanitalian/durapay/actions/workflows/ci.yml"><img src="https://github.com/romanitalian/durapay/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://go.dev/dl/"><img src="https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white" alt="Go 1.25" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+</p>
 
 Example order/payment pipeline using [DBOS Transact Golang](https://github.com/dbos-inc/dbos-transact-golang):
 durable workflows on PostgreSQL, NATS, OpenAPI + gRPC, full observability, Cognito JWT, EKS-ready.
