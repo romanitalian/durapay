@@ -17,7 +17,7 @@ jobs:
         working-directory: deploy/terraform
     steps:
       - uses: actions/checkout@v7
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
       - name: Terraform fmt
         run: terraform fmt -check
       - name: Terraform init
