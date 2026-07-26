@@ -1,0 +1,82 @@
+{{define "order_detail.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>{{template "head" .}}</head>
+<body>
+{{template "shell_start" .}}
+{{with .Data}}
+{{if .Order.ID}}
+<p class="meta"><a href="/orders">← Orders</a></p>
+<table>
+  <tr><th>ID</th><td>{{.Order.ID}}</td></tr>
+  <tr><th>Customer</th><td>{{.Order.CustomerID}}</td></tr>
+  <tr><th>Amount</th><td>{{.Order.AmountCents}} {{.Order.Currency}}</td></tr>
+  <tr><th>Status</th><td><span class="badge {{.Order.Status}}">{{.Order.Status}}</span></td></tr>
+  <tr><th>Email</th><td>{{.Order.Email}}</td></tr>
+  <tr><th>Workflow</th><td>{{.Order.WorkflowID}}</td></tr>
+  <tr><th>Payment</th><td>{{.Order.PaymentID}}</td></tr>
+  <tr><th>Created</th><td>{{fmtTime .Order.CreatedAt}}</td></tr>
+  <tr><th>Updated</th><td>{{fmtTime .Order.UpdatedAt}}</td></tr>
+</table>
+
+{{if canWrite $.User.Role}}
+<div class="row" style="margin-top:1rem">
+  {{if ne .Order.Status "completed"}}{{if ne .Order.Status "failed"}}
+  <form class="inline" method="post" action="/orders/{{.Order.ID}}/cancel">
+    <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+    <button class="btn danger" type="submit">Cancel</button>
+  </form>
+  {{end}}{{end}}
+  {{if eq .Order.Status "failed"}}
+  <form class="inline" method="post" action="/orders/{{.Order.ID}}/retry">
+    <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+    <button class="btn" type="submit">Retry</button>
+  </form>
+  {{end}}
+  <form class="inline" method="post" action="/orders/{{.Order.ID}}/resend">
+    <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+    <button class="btn secondary" type="submit">Resend notify</button>
+  </form>
+</div>
+{{end}}
+
+<h2>Payment charges</h2>
+<table>
+  <thead><tr><th>Key</th><th>Payment</th><th>Amount</th><th>Status</th><th>Created</th></tr></thead>
+  <tbody>
+  {{range .Charges}}
+    <tr>
+      <td>{{.IdempotencyKey}}</td>
+      <td>{{.PaymentID}}</td>
+      <td>{{.AmountCents}}</td>
+      <td>{{.Status}}</td>
+      <td>{{fmtTime .CreatedAt}}</td>
+    </tr>
+  {{else}}
+    <tr><td colspan="5">None</td></tr>
+  {{end}}
+  </tbody>
+</table>
+
+<h2>Notifications</h2>
+<table>
+  <thead><tr><th>Channel</th><th>Destination</th><th>Status</th><th>Created</th></tr></thead>
+  <tbody>
+  {{range .Notifications}}
+    <tr>
+      <td>{{.Channel}}</td>
+      <td>{{.Destination}}</td>
+      <td>{{.Status}}</td>
+      <td>{{fmtTime .CreatedAt}}</td>
+    </tr>
+  {{else}}
+    <tr><td colspan="4">None</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+{{end}}
+{{template "shell_end" .}}
+</body>
+</html>
+{{end}}

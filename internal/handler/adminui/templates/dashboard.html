@@ -1,0 +1,20 @@
+{{define "dashboard.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>{{template "head" .}}</head>
+<body>
+{{template "shell_start" .}}
+<div class="cards">
+  {{range $status, $n := .Data}}
+  <div class="card">
+    <div class="n">{{$n}}</div>
+    <div class="l"><a href="/orders?status={{$status}}">{{$status}}</a></div>
+  </div>
+  {{else}}
+  <div class="card"><div class="n">0</div><div class="l">no orders yet</div></div>
+  {{end}}
+</div>
+{{template "shell_end" .}}
+</body>
+</html>
+{{end}}

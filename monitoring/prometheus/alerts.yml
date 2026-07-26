@@ -1,0 +1,24 @@
+groups:
+  - name: durapay
+    rules:
+      - alert: HighHTTPErrorRate
+        expr: sum(rate(durapay_http_requests_total{status=~"5.."}[5m])) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: High HTTP 5xx rate
+      - alert: PaymentFailures
+        expr: sum(rate(durapay_payment_charges_total{result="failed"}[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Payment charge failures elevated
+      - alert: WorkflowFailures
+        expr: sum(rate(durapay_workflow_runs_total{result=~".*_failed"}[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: DBOS workflow failures elevated

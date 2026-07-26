@@ -1,0 +1,72 @@
+{{define "users.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>{{template "head" .}}</head>
+<body>
+{{template "shell_start" .}}
+<table>
+  <thead><tr><th>Email</th><th>Role</th><th>Active</th><th>Updated</th><th>Edit</th></tr></thead>
+  <tbody>
+  {{range .Data}}
+    <tr>
+      <td colspan="5" style="padding:0;border:0">
+        <form method="post" action="/users/{{.ID}}" class="row" style="padding:.65rem .75rem;margin:0;border-bottom:1px solid var(--border)">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <div>
+            <label>Email</label>
+            <input name="email" value="{{.Email}}">
+          </div>
+          <div>
+            <label>Role</label>
+            <select name="role">
+              <option value="admin" {{if eq .Role "admin"}}selected{{end}}>admin</option>
+              <option value="operator" {{if eq .Role "operator"}}selected{{end}}>operator</option>
+              <option value="viewer" {{if eq .Role "viewer"}}selected{{end}}>viewer</option>
+            </select>
+          </div>
+          <div>
+            <label>Password (optional)</label>
+            <input name="password" type="password" placeholder="leave blank">
+          </div>
+          <div>
+            <label>Active</label>
+            <select name="active">
+              <option value="true" {{if .Active}}selected{{end}}>true</option>
+              <option value="false" {{if not .Active}}selected{{end}}>false</option>
+            </select>
+          </div>
+          <button class="btn secondary" type="submit">Update</button>
+        </form>
+      </td>
+    </tr>
+  {{else}}
+    <tr><td colspan="5">No users</td></tr>
+  {{end}}
+  </tbody>
+</table>
+
+<h2>Create user</h2>
+<form class="row" method="post" action="/users">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <div>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required>
+  </div>
+  <div>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password">
+  </div>
+  <div>
+    <label for="role">Role</label>
+    <select id="role" name="role">
+      <option value="viewer">viewer</option>
+      <option value="operator">operator</option>
+      <option value="admin">admin</option>
+    </select>
+  </div>
+  <button class="btn" type="submit">Create</button>
+</form>
+{{template "shell_end" .}}
+</body>
+</html>
+{{end}}

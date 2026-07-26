@@ -1,0 +1,176 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: durapay
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: durapay
+  namespace: durapay
+  annotations:
+    eks.amazonaws.com/role-arn: ${IRSA_ROLE_ARN}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: durapay
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      serviceAccountName: durapay
+      containers:
+        - name: api
+          image: ${ECR_REPO}/durapay-api:${IMAGE_TAG}
+          ports:
+            - containerPort: 8081
+              name: http
+            - containerPort: 9090
+              name: grpc
+          envFrom:
+            - secretRef:
+                name: durapay-secrets
+          env:
+            - name: HTTP_ADDR
+              value: ":8081"
+            - name: GRPC_ADDR
+              value: ":9090"
+            - name: WORKFLOW_STARTER
+              value: client
+            - name: AUTH_DISABLED
+              value: "false"
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: durapay
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      serviceAccountName: durapay
+      containers:
+        - name: worker
+          image: ${ECR_REPO}/durapay-worker:${IMAGE_TAG}
+          envFrom:
+            - secretRef:
+                name: durapay-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: durapay
+spec:
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+    - name: grpc
+      port: 9090
+      targetPort: grpc
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+  namespace: durapay
+  annotations:
+    kubernetes.amazonaws.com/scheme: internet-facing
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  name: http
+---
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: durapay-secrets
+  namespace: durapay
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: aws-secrets-manager
+    kind: ClusterSecretStore
+  target:
+    name: durapay-secrets
+    creationPolicy: Owner
+  data:
+    - secretKey: DATABASE_URL
+      remoteRef:
+        key: durapay/app
+        property: DATABASE_URL
+    - secretKey: DBOS_SYSTEM_DATABASE_URL
+      remoteRef:
+        key: durapay/app
+        property: DBOS_SYSTEM_DATABASE_URL
+    - secretKey: NATS_URL
+      remoteRef:
+        key: durapay/app
+        property: NATS_URL
+    - secretKey: COGNITO_USER_POOL_ID
+      remoteRef:
+        key: durapay/app
+        property: COGNITO_USER_POOL_ID
+    - secretKey: COGNITO_CLIENT_ID
+      remoteRef:
+        key: durapay/app
+        property: COGNITO_CLIENT_ID
+    - secretKey: COGNITO_REGION
+      remoteRef:
+        key: durapay/app
+        property: COGNITO_REGION

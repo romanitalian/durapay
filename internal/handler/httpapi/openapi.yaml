@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: Durapay Order API
+  version: 1.0.0
+  description: Durable order/payment pipeline powered by DBOS Transact Golang
+servers:
+  - url: http://localhost:18080
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: OK
+  /readyz:
+    get:
+      summary: Readiness probe
+      responses:
+        "200":
+          description: Ready
+        "503":
+          description: Not ready
+  /v1/orders:
+    post:
+      summary: Create order and start payment workflow
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRQ"
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateOrderRS"
+        "400":
+          description: Bad request
+        "401":
+          description: Unauthorized
+  /v1/orders/{id}:
+    get:
+      summary: Get order by id
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderRS"
+        "404":
+          description: Not found
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CreateOrderRQ:
+      type: object
+      required: [customer_id, amount_cents, email]
+      properties:
+        customer_id:
+          type: string
+        amount_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+          default: USD
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        device_token:
+          type: string
+    CreateOrderRS:
+      type: object
+      properties:
+        order_id:
+          type: string
+        workflow_id:
+          type: string
+        status:
+          type: string
+    OrderRS:
+      type: object
+      properties:
+        id:
+          type: string
+        customer_id:
+          type: string
+        amount_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        status:
+          type: string
+        email:
+          type: string
+        workflow_id:
+          type: string
+        payment_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time

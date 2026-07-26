@@ -1,0 +1,45 @@
+# JetBrains
+.idea/
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets.history/
+*.vsix
+
+# Environment Variables
+.env
+
+# Docker Compose Overrides
+./deploy/compose/docker-compose.override.yaml
+./deployments/docker-compose.override.yaml
+./deploy/docker-compose.override.yaml
+
+# Go
+bin/
+dist/
+coverage.out
+*.test
+vendor/
+
+# Local data
+data/
+tmp/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# OS
+.DS_Store

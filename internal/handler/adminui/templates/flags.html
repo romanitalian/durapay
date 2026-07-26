@@ -1,0 +1,54 @@
+{{define "flags.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>{{template "head" .}}</head>
+<body>
+{{template "shell_start" .}}
+<table>
+  <thead><tr><th>Name</th><th>Enabled</th><th>Updated</th><th>By</th><th></th></tr></thead>
+  <tbody>
+  {{range .Data}}
+    <tr>
+      <td>{{.Name}}</td>
+      <td>{{.Enabled}}</td>
+      <td>{{fmtTime .UpdatedAt}}</td>
+      <td>{{.UpdatedBy}}</td>
+      <td>
+        {{if canWrite $.User.Role}}
+        <form class="inline" method="post" action="/flags">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <input type="hidden" name="name" value="{{.Name}}">
+          <input type="hidden" name="enabled" value="{{if .Enabled}}false{{else}}true{{end}}">
+          <button class="btn secondary" type="submit">{{if .Enabled}}Disable{{else}}Enable{{end}}</button>
+        </form>
+        {{end}}
+      </td>
+    </tr>
+  {{else}}
+    <tr><td colspan="5">No flags yet</td></tr>
+  {{end}}
+  </tbody>
+</table>
+
+{{if canWrite .User.Role}}
+<h2>Create / set flag</h2>
+<form class="row" method="post" action="/flags">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <div>
+    <label for="name">Name</label>
+    <input id="name" name="name" required>
+  </div>
+  <div>
+    <label for="enabled">Enabled</label>
+    <select id="enabled" name="enabled">
+      <option value="true">true</option>
+      <option value="false">false</option>
+    </select>
+  </div>
+  <button class="btn" type="submit">Save</button>
+</form>
+{{end}}
+{{template "shell_end" .}}
+</body>
+</html>
+{{end}}

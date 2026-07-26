@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: durapay
+resources:
+  - namespace.yaml
+  - secret.yaml
+  - postgres.yaml
+  - nats.yaml
+  - migrate-job.yaml
+  - api.yaml
+  - worker.yaml
+  - admin.yaml
+configMapGenerator:
+  - name: durapay-migrations
+    files:
+      - 000001_init.up.sql=migrations/000001_init.up.sql
+      - 000001_init.down.sql=migrations/000001_init.down.sql
+      - 000002_admin.up.sql=migrations/000002_admin.up.sql
+      - 000002_admin.down.sql=migrations/000002_admin.down.sql
+generatorOptions:
+  disableNameSuffixHash: true
+images:
+  - name: durapay-api
+    newName: durapay-api
+    newTag: local
+  - name: durapay-worker
+    newName: durapay-worker
+    newTag: local
+  - name: durapay-admin
+    newName: durapay-admin
+    newTag: local

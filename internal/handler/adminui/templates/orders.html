@@ -1,0 +1,45 @@
+{{define "orders.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>{{template "head" .}}</head>
+<body>
+{{template "shell_start" .}}
+<form class="row" method="get" action="/orders" hx-get="/orders" hx-target="#orders-table" hx-select="#orders-table" hx-swap="outerHTML" hx-push-url="true">
+  <div>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      {{$cur := .Data.Status}}
+      <option value="" {{if eq $cur ""}}selected{{end}}>all</option>
+      <option value="pending" {{if eq $cur "pending"}}selected{{end}}>pending</option>
+      <option value="reserved" {{if eq $cur "reserved"}}selected{{end}}>reserved</option>
+      <option value="paid" {{if eq $cur "paid"}}selected{{end}}>paid</option>
+      <option value="notifying" {{if eq $cur "notifying"}}selected{{end}}>notifying</option>
+      <option value="completed" {{if eq $cur "completed"}}selected{{end}}>completed</option>
+      <option value="failed" {{if eq $cur "failed"}}selected{{end}}>failed</option>
+    </select>
+  </div>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<p class="meta">Total: {{.Data.Total}}</p>
+<table id="orders-table">
+  <thead>
+    <tr><th>ID</th><th>Customer</th><th>Amount</th><th>Status</th><th>Created</th></tr>
+  </thead>
+  <tbody>
+  {{range .Data.Orders}}
+    <tr>
+      <td><a href="/orders/{{.ID}}">{{.ID}}</a></td>
+      <td>{{.CustomerID}}</td>
+      <td>{{.AmountCents}} {{.Currency}}</td>
+      <td><span class="badge {{.Status}}">{{.Status}}</span></td>
+      <td>{{fmtTime .CreatedAt}}</td>
+    </tr>
+  {{else}}
+    <tr><td colspan="5">No orders</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{template "shell_end" .}}
+</body>
+</html>
+{{end}}

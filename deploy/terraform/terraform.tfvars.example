@@ -1,0 +1,4 @@
+aws_region  = "eu-central-1"
+project     = "durapay"
+environment = "dev"
+# db_password = "change-me-strong"
